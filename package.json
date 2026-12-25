@@ -1,0 +1,1 @@
+{"description":"Paste any Ink chain address and get an animated Ink Score card. No wallet connect.","engines":{"node":">=18"},"name":"ink-address-card","private":true,"type":"module","version":"1.0.0"}
