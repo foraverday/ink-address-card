@@ -198,6 +198,7 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fmt = (n) => n == null ? "Unavailable" : Math.round(n).toLocaleString("en-US");
 const fmtEth = (n) => n == null ? "Unavailable" : (n >= 1000 ? n.toLocaleString("en-US",{maximumFractionDigits:2}) : n.toPrecision(4).replace(/\.?0+$/,"")) + " ETH";
 const fmtUsd = (n) => n == null ? "" : "$" + n.toLocaleString("en-US",{maximumFractionDigits: n < 100 ? 2 : 0});
+const fmtFloor = (price, symbol) => price == null ? "" : "Floor " + (price >= 1000 ? price.toLocaleString("en-US",{maximumFractionDigits:2}) : price.toPrecision(3).replace(/\.?0+$/,"")) + " " + (symbol || "ETH");
 const short = (a) => a ? a.slice(0,6) + "..." + a.slice(-4) : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateStr = (iso) => iso ? new Date(iso).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"}) : "Unavailable";
@@ -303,6 +304,10 @@ function cardHtml(d, isWinner) {
          d.lastActiveAt ? dateStr(d.lastActiveAt) : "", 300),
     stat("Tokens held", d.tokenCount == null ? "Unavailable" : fmt(d.tokenCount), "", 360),
     stat("NFT collections", d.nftCollectionCount == null ? "Unavailable" : fmt(d.nftCollectionCount) + (d.nftHasMore ? "+" : ""), "", 420),
+    ...(d.nftFloorValueEth != null
+      ? [stat("NFT floor value", fmtEth(d.nftFloorValueEth),
+              (d.nftFloorValueUsd != null ? fmtUsd(d.nftFloorValueUsd) + " · " : "") + "estimated at floor", 480)]
+      : []),
   ].join("");
 
   const bars = d.activity && d.activity.length
@@ -337,7 +342,9 @@ function cardHtml(d, isWinner) {
         (n.image ? '<img src="' + esc(n.image) + '" alt="' + esc(n.name) + '" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>◆</div>\'">'
                  : '<div class="noimg">◆</div>') +
         '<div class="meta"><b>' + esc(n.name) + "</b><small>" +
-        (n.amount != null ? fmt(n.amount) + " held" : "") + "</small></div></div>"
+        (n.amount != null ? fmt(n.amount) + " held" : "") +
+        (n.floorPrice != null ? (n.amount != null ? "<br>" : "") + esc(fmtFloor(n.floorPrice, n.floorSymbol)) : "") +
+        "</small></div></div>"
       ).join("") + "</div></div>"
     : "";
 
