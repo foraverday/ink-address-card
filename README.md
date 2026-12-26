@@ -17,18 +17,25 @@ no login, no quests.
 - Results are cached in memory for 60 seconds per address, plus CDN cache
   headers, to save API credits.
 
-## Environment variable
+## Environment variables
 
-Set this in Vercel (Project Settings, Environment Variables), for
+Set these in Vercel (Project Settings, Environment Variables), for
 Production, Preview and Development:
 
 ```text
 BLOCKSCOUT_API_KEY=<your free key from dev.blockscout.com>
+OPENSEA_API_KEY=<your free key from opensea.io settings, developer>
 ```
 
-The key is read on the server only and sent only to `api.blockscout.com`.
-It never appears in the page, client code or logs. There is no key input
-anywhere on the site.
+The keys are read on the server only. The Blockscout key is sent only to
+`api.blockscout.com` and the OpenSea key only to `api.opensea.io`, as the
+`x-api-key` header. They never appear in the page, client code or logs.
+There is no key input anywhere on the site.
+
+With `OPENSEA_API_KEY` set, each NFT collection shown is enriched with its
+OpenSea floor price (contract to collection slug, then collection stats),
+cached per contract for 10 minutes, and the card shows the total estimated
+NFT floor value. Without it, floors are simply omitted, never invented.
 
 Without the key the app still runs: balance, sent count, wallet age and
 score basics come from the public RPC, and it tries the keyless Ink
@@ -43,7 +50,7 @@ Optional: `INK_RPC_URL` overrides the public RPC endpoint.
 1. Push this folder to a GitHub repository.
 2. In Vercel, Add New Project and import the repository.
 3. Framework preset: Other. No build command, no output directory change.
-4. Add the `BLOCKSCOUT_API_KEY` environment variable.
+4. Add the `BLOCKSCOUT_API_KEY` and `OPENSEA_API_KEY` environment variables.
 5. Deploy. Every later push to the main branch redeploys automatically.
 
 ## Local test
